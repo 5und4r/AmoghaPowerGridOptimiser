@@ -1,0 +1,40 @@
+# ===========================================================================
+# AMOGHA Battery Energy Storage System (BESS) Physical Configuration
+# ===========================================================================
+# 10 MWh / 2.5 MW Utility-Scale LFP (Lithium Iron Phosphate) System
+#
+# Developer: Sundara Raaman KS (2648546)
+# Reference: System Specification §3 — Mathematical Foundations
+# ===========================================================================
+
+battery:
+  capacity_mwh: 10.0               # Total nameplate energy capacity
+  max_power_mw: 2.5                # Maximum inverter power (0.25C rate)
+  round_trip_efficiency: 0.88      # AC-to-AC round-trip; η_one_way = √0.88 ≈ 0.938
+  soc_min: 0.05                    # Minimum allowable State of Charge
+  soc_max: 0.95                    # Maximum allowable State of Charge
+  initial_soc: 0.50                # Starting SoC for each episode
+  replacement_cost_per_mwh: 150000 # USD per MWh of capacity (CapEx)
+
+degradation:
+  # Modified Wöhler S-N curve: N(DoD) = reference_cycles × DoD^(-exponent)
+  # At 100% DoD, the cell lasts ~3000 full cycles before 80% SoH.
+  # At 10% DoD (shallow), it lasts ~3000 × 0.1^(-2.27) ≈ 558,000 cycles.
+  reference_cycles_at_100pct_dod: 3000
+  wohler_exponent: 2.27            # LFP typical; higher = steeper penalty for deep cycles
+  min_cycle_depth: 0.001           # Ignore sub-0.1% micro-cycles (noise filter)
+
+hvac:
+  setpoint_celsius: 25.0           # Target container interior temperature
+  cop: 3.2                         # Chiller Coefficient of Performance
+  thermal_conductance_kw_per_c: 2.0  # Heat transfer rate between ambient and cell (kW/°C)
+  cell_thermal_mass_kwh_per_c: 5.0   # Thermal inertia of cell mass (kWh/°C)
+  cycling_heat_coefficient: 0.015    # Fraction of |power| dissipated as I²R heat
+
+regulation_reserve:
+  enabled: true
+  default_reg_price_per_mw_per_h: 25.0  # $/MW/h capacity payment (CAISO average)
+
+simulation:
+  dt_hours: 0.25                   # 15-minute time step
+  steps_per_episode: 96            # 96 × 0.25h = 24 hours per episode

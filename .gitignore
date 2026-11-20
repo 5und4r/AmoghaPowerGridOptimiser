@@ -1,0 +1,74 @@
+# ==============================================================================
+# AMOGHA Power Grid Optimizer — Git Ignore Policy
+# Pushes only essential source code, pre-trained weights, assets & processed data
+# ==============================================================================
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+*.manifest
+*.spec
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment secrets & API keys (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+*.env
+!*.env.example
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Agent & workspace temporary workdirs
+.manus/
+.work/
+.gemini/
+
+# Logs & runtime caches
+logs/
+*.log
+data/benchmarks_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Raw external bulk downloads (processed dataset caiso_solar_aligned is tracked)
+data/raw/
+
+# IDE & Editor metadata
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS metadata
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini

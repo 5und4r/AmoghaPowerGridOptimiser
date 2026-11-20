@@ -1,0 +1,213 @@
+/* ==========================================================================
+   Geist Sans Font Integration
+   Weights: 100 (Thin) to 900 (Black)
+   
+   SCOPED EXCLUSIVELY TO OPERATIONS CONSOLE:
+   - Mission Control (/mission-control)
+   - Arena (/arena)
+   - Forecast (/forecast)
+   - Benchmarks (/benchmarks)
+   - Stress Lab / Chaos (/chaos)
+   - Console Navigation & Chat Assistant
+
+   THE LANDING PAGE (.app-shell--story) IS COMPLETELY EXCLUDED AND RETAINS
+   ITS ORIGINAL "SPACE GROTESK" & "INTER" TYPOGRAPHY 100% UNTOUCHED.
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-100-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-100-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-100-normal.ttf') format('truetype');
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-200-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-200-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-200-normal.ttf') format('truetype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-300-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-300-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-300-normal.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-400-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-400-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-400-normal.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-500-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-500-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-500-normal.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-600-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-600-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-600-normal.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-700-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-700-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-700-normal.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-800-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-800-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-800-normal.ttf') format('truetype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Sans';
+  src: url('./assets/fonts/geist-sans/geist-sans-latin-900-normal.woff2') format('woff2'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-900-normal.woff') format('woff'),
+       url('./assets/fonts/geist-sans/geist-sans-latin-900-normal.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   Scoped Exclusively to Operations Console (.app-shell--console)
+   The Landing Page (.app-shell--story) is completely untouched!
+   ========================================================================== */
+
+.app-shell--console,
+.mission-control-root {
+  --geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --am-font-display: var(--geist-sans);
+  --am-font-text: var(--geist-sans);
+  --am-font-mono: var(--geist-sans);
+  --sc-font-display: var(--geist-sans);
+  --sc-font-text: var(--geist-sans);
+  --sc-font-mono: var(--geist-sans);
+  font-family: var(--geist-sans) !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+}
+
+.app-shell--console,
+.app-shell--console *,
+.app-shell--console *::before,
+.app-shell--console *::after,
+.mission-control-root,
+.mission-control-root * {
+  font-family: var(--geist-sans) !important;
+}
+
+/* 1. Main Console Titles (800 ExtraBold) */
+.app-shell--console h1,
+.mission-control-root h1,
+.app-shell--console .mc-title-main {
+  font-family: var(--geist-sans) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.035em !important;
+}
+
+/* 2. Key Numbers, Financial Values, Big KPIs (700 Bold) */
+.app-shell--console .font-display,
+.app-shell--console [class*="text-2xl"],
+.app-shell--console [class*="text-3xl"],
+.app-shell--console [class*="text-4xl"],
+.mission-control-root .mc-metric-value,
+.app-shell--console .stat-value {
+  font-family: var(--geist-sans) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 3. Section Headers & Panel Titles (600 SemiBold) */
+.app-shell--console h2,
+.app-shell--console h3,
+.app-shell--console h4,
+.app-shell--console .mc-section-header,
+.app-shell--console .console-brand__name {
+  font-family: var(--geist-sans) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em !important;
+}
+
+/* 4. Controls, Inputs, Sliders, Badges, Transport Buttons (500 Medium) */
+.app-shell--console button,
+.app-shell--console select,
+.app-shell--console input,
+.app-shell--console .font-mono-hud,
+.app-shell--console .font-mono,
+.app-shell--console .console-nav__link,
+.app-shell--console .badge,
+.app-shell--console .tag {
+  font-family: var(--geist-sans) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.005em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 5. Subtitles, Body Text, Explanations, Tooltips (400 Regular) */
+.app-shell--console p,
+.app-shell--console .font-sans,
+.app-shell--console .font-sans-clean,
+.app-shell--console .mc-body,
+.app-shell--console .chat-rich-text {
+  font-family: var(--geist-sans) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.005em;
+}
+
+/* 6. Subtle Metadata, Minor Footnotes, Intervals Counters (300 Light) */
+.app-shell--console .mc-meta,
+.app-shell--console [class*="text-[10px]"],
+.app-shell--console [class*="text-gray-500"],
+.app-shell--console .console-brand__sub {
+  font-family: var(--geist-sans) !important;
+  font-weight: 300 !important;
+  letter-spacing: 0.01em;
+}
+
+/* Tabular Numerics across all console charts and readouts */
+.app-shell--console span.font-bold,
+.app-shell--console [class*="tabular-nums"],
+.app-shell--console .recharts-text,
+.app-shell--console .recharts-cartesian-axis-tick-value,
+.app-shell--console .recharts-legend-item-text,
+.app-shell--console .recharts-tooltip-wrapper,
+.app-shell--console .recharts-default-tooltip {
+  font-family: var(--geist-sans) !important;
+  font-variant-numeric: tabular-nums !important;
+}

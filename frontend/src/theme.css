@@ -1,0 +1,486 @@
+/* Shared accessible light/dark controls and backend-state feedback. */
+.theme-toggle {
+  display: inline-flex;
+  min-height: 36px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--am-border);
+  border-radius: 4px;
+  background: var(--am-surface);
+  color: var(--am-ink);
+  cursor: pointer;
+  font-size: 0.67rem;
+  line-height: 1;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--am-amber);
+  background: var(--am-raised);
+}
+
+.public-header .theme-toggle {
+  border-color: rgba(242, 240, 234, 0.28);
+  background: rgba(9, 16, 22, 0.58);
+  color: #f2f0ea;
+  backdrop-filter: blur(8px);
+}
+
+.public-header .theme-toggle:hover {
+  border-color: rgba(220, 164, 94, 0.72);
+  background: rgba(9, 16, 22, 0.86);
+}
+
+.backend-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--am-border);
+  border-radius: var(--am-radius-md);
+  background: var(--am-surface);
+  color: var(--am-ink);
+}
+
+.backend-state > svg {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  color: var(--am-amber);
+}
+
+.backend-state--error {
+  border-color: color-mix(in srgb, var(--am-danger) 55%, transparent);
+  background: color-mix(in srgb, var(--am-danger) 7%, var(--am-surface));
+}
+
+.backend-state--error > svg {
+  color: var(--am-danger);
+}
+
+.backend-state__content,
+.backend-state > div {
+  display: grid;
+  min-width: 0;
+  gap: 0.28rem;
+}
+
+.backend-state strong {
+  font-family: var(--am-font-display);
+  font-size: 0.86rem;
+}
+
+.backend-state span,
+.backend-state p {
+  margin: 0;
+  color: var(--am-muted);
+  font-size: 0.72rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.backend-state p {
+  margin-top: 0.18rem;
+}
+
+.backend-state code,
+.console-status-note code {
+  display: inline-block;
+  padding: 0.14rem 0.28rem;
+  border: 1px solid var(--am-border);
+  border-radius: 3px;
+  background: var(--am-canvas-deep);
+  color: var(--am-ink);
+  font-family: var(--am-font-mono);
+  font-size: 0.66rem;
+  overflow-wrap: anywhere;
+}
+
+.backend-state__spinner {
+  animation: backend-state-spin 1.15s linear infinite;
+}
+
+@keyframes backend-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+.backend-state__retry {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.62rem;
+  border: 1px solid var(--am-border);
+  border-radius: 4px;
+  background: var(--am-surface);
+  color: var(--am-ink);
+  cursor: pointer;
+  font-size: 0.7rem;
+}
+
+.backend-state__retry:hover {
+  border-color: var(--am-amber);
+}
+
+.console-status-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.85rem;
+  padding: 0.56rem 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--am-warning) 36%, transparent);
+  background: color-mix(in srgb, var(--am-warning) 8%, var(--am-surface));
+  color: var(--am-ink);
+  font-size: 0.68rem;
+}
+
+.console-status-note strong {
+  color: var(--am-warning);
+  font-family: var(--am-font-display);
+}
+
+.console-status-note span {
+  color: var(--am-muted);
+}
+
+.console-status-note--error {
+  border-color: color-mix(in srgb, var(--am-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--am-danger) 8%, var(--am-surface));
+}
+
+.console-status-note--error strong {
+  color: var(--am-danger);
+}
+
+.console-model-note--warn {
+  border-color: color-mix(in srgb, var(--am-warning) 38%, transparent);
+  color: var(--am-warning);
+}
+
+.console-model-note--warn .console-model-note__dot {
+  background: var(--am-warning);
+}
+
+/* Warm-paper light mode on the editorial pages. Video chapters stay cinematic. */
+:root[data-theme='dark'] .story-page {
+  background: #10191f;
+  color: #e8ece9;
+}
+
+:root[data-theme='dark'] .story-page :is(.story-grid, .story-bess, .story-capabilities) {
+  background: #121e24;
+}
+
+:root[data-theme='dark'] .story-page .story-bess {
+  background: #141f25;
+}
+
+:root[data-theme='dark'] .story-page .story-heading,
+:root[data-theme='dark'] .story-page .flow-explainer__copy h3,
+:root[data-theme='dark'] .story-page .capability-row h3,
+:root[data-theme='dark'] .story-page .system-spec strong,
+:root[data-theme='dark'] .story-page .constraint-list strong {
+  color: #edf0ed;
+}
+
+:root[data-theme='dark'] .story-page :is(.story-lede, .constraint-list small, .story-footnote, .story-grid__figure figcaption, .story-bess__image-label, .flow-explainer__label, .flow-explainer__copy p, .story-bess__facts p, .capability-row p, .system-spec p, .research-note) {
+  color: #b4c0c2;
+}
+
+:root[data-theme='dark'] .story-page :is(.constraint-list li, .story-bess__facts > div, .capability-row, .flow-diagram, .system-specs__heading, .system-spec) {
+  border-color: rgba(215, 226, 227, 0.16);
+}
+
+:root[data-theme='dark'] .story-page .flow-explainer {
+  border-color: #36464c;
+  background: #10191f;
+}
+
+:root[data-theme='dark'] .story-page .flow-tabs {
+  background: #1b292f;
+}
+
+:root[data-theme='dark'] .story-page .flow-tab {
+  color: #c1cccd;
+}
+
+:root[data-theme='dark'] .story-page .flow-tab:hover {
+  background: #26353a;
+  color: #f3f1e9;
+}
+
+:root[data-theme='dark'] .story-page .flow-tab.is-selected {
+  border-color: #aa804b;
+  background: #29343a;
+  color: #f2eee5;
+}
+
+:root[data-theme='dark'] .story-page .flow-node__icon {
+  border-color: #607178;
+  color: #c0cdce;
+}
+
+:root[data-theme='dark'] .story-page .flow-node--battery .flow-node__icon {
+  border-color: #ad8c61;
+  background: #3a352d;
+  color: #f0d8b5;
+}
+
+:root[data-theme='dark'] .story-page .flow-diagram--charge .flow-node--battery .flow-node__icon,
+:root[data-theme='dark'] .story-page .flow-diagram--discharge .flow-node--battery .flow-node__icon {
+  background: #4a3b2b;
+  color: #f5e4c8;
+}
+
+:root[data-theme='dark'] .story-page .flow-explainer__note,
+:root[data-theme='dark'] .story-page .capability-row__meta,
+:root[data-theme='dark'] .story-page .system-specs__heading span:last-child,
+:root[data-theme='dark'] .story-page .system-spec > span {
+  color: #9eaaad;
+}
+
+:root[data-theme='dark'] .story-page .system-specs {
+  border-color: #39464b;
+  background: rgba(27, 39, 44, 0.78);
+}
+
+:root[data-theme='dark'] .story-page .flow-link {
+  color: #85969a;
+}
+
+:root[data-theme='dark'] .story-page :is(.flow-link--left.is-active, .flow-link--right.is-active) {
+  color: #d2a564;
+}
+
+/* Console card/utility colors were authored for dark operation screens. Re-map
+   their original Tailwind colors to the semantic light palette when selected. */
+
+/* ==========================================================================
+   Fix: Dark cinematic media chapters MUST ALWAYS render crisp white typography
+   in BOTH light and dark themes (Hero, Turn, Close, Capability Media, Header)
+   ========================================================================== */
+
+:is(.story-hero, .story-turn, .story-close, .capability-media, .public-header) {
+  color: #ffffff !important;
+}
+
+:is(.story-hero, .story-turn, .story-close, .capability-media) :is(h1, h2, h3, #hero-title, #turn-title, #close-title) {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+
+:is(.story-hero, .story-turn, .story-close, .capability-media) :is(h1, h2) span {
+  color: var(--am-amber-soft) !important;
+}
+
+.story-hero__lede,
+.story-turn__copy > p:not(.story-eyebrow),
+.story-close__content > p:not(.story-eyebrow) {
+  color: rgba(242, 240, 234, 0.92) !important;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+.story-eyebrow:not(.story-eyebrow--dark),
+.story-hero__copy .story-eyebrow,
+.story-turn__copy .story-eyebrow,
+.story-close__content .story-eyebrow {
+  color: var(--am-amber-soft) !important;
+}
+
+.story-hero__note,
+.story-turn__caption,
+.story-close__foot > span,
+.story-hero__media-label,
+.capability-media__caption {
+  color: rgba(242, 240, 234, 0.72) !important;
+}
+
+.public-wordmark,
+.public-wordmark span,
+.public-nav,
+.public-nav > a {
+  color: #f2f0ea !important;
+}
+
+.public-nav .public-nav__action {
+  color: #ffffff !important;
+  border-color: rgba(220, 164, 94, 0.8) !important;
+}
+
+.text-link {
+  color: #ffffff !important;
+}
+:root[data-theme='light'] .console-nav {
+  border-color: rgba(54, 74, 81, 0.18);
+  background: rgba(255, 254, 250, 0.96);
+}
+
+:root[data-theme='light'] .console-nav__link:hover {
+  background: rgba(31, 45, 50, 0.055);
+}
+
+:root[data-theme='light'] .console-health--online {
+  border-color: rgba(40, 104, 75, 0.28);
+  color: #28684b;
+}
+
+:root[data-theme='light'] .console-health--online svg {
+  color: #28684b;
+}
+
+:root[data-theme='light'] .console-health--offline {
+  border-color: rgba(161, 62, 68, 0.32);
+  color: #8d3338;
+}
+
+:root[data-theme='light'] .console-health--offline svg {
+  color: #a13e44;
+}
+
+:root[data-theme='light'] .console-credit__panel,
+:root[data-theme='light'] .console-mobile-menu:not([hidden]) {
+  background: #fffefa;
+}
+
+:root[data-theme='light'] .console-nav__menu-button {
+  border-color: rgba(54, 74, 81, 0.23);
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.bg-\[\#0d1117\], .bg-\[\#0d1117\]\/90) {
+  background-color: #fffefa;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console .bg-\[\#131722\] {
+  background-color: #e8ece9;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console .bg-\[\#08090d\] {
+  background-color: #f2f4f1;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.border-\[\#1e2638\], .border-\[\#1e2638\]\/70) {
+  border-color: rgba(54, 74, 81, 0.2);
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.text-gray-400, .text-gray-500, .text-slate-400) {
+  color: #68777d;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console .text-gray-300 {
+  color: #4e5d63;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.text-\[\#00f0ff\], .text-\[\#67e8f9\], .text-\[\#f59e0b\], .text-amber-400) {
+  color: #89531f;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console .text-\[\#10b981\] {
+  color: #28684b;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.text-\[\#c084fc\], .text-\[\#a78bfa\]) {
+  color: #674d91;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.text-\[\#f43f5e\], .text-rose-400) {
+  color: #a13e44;
+}
+
+:root[data-theme='light'] .app-shell--console .app-main--console :is(.recharts-default-tooltip, .recharts-tooltip-wrapper > div) {
+  border-color: #cbd2cf !important;
+  background-color: #fffefa !important;
+  color: #253239 !important;
+}
+
+:root[data-theme='light'] .chat-launcher,
+:root[data-theme='light'] .chat-panel,
+:root[data-theme='light'] .chat-result,
+:root[data-theme='light'] .chat-composer,
+:root[data-theme='light'] .chat-panel__footnote {
+  border-color: rgba(54, 74, 81, 0.2);
+  background: #fffefa;
+  color: #253239;
+}
+
+:root[data-theme='light'] .chat-launcher:hover,
+:root[data-theme='light'] .chat-panel__header,
+:root[data-theme='light'] .chat-composer textarea {
+  background: #eef0ec;
+  color: #253239;
+}
+
+:root[data-theme='light'] .chat-bubble {
+  border-color: #d5dcda;
+  background: #f0f2ef;
+  color: #334248;
+}
+
+:root[data-theme='light'] .chat-message--user .chat-bubble {
+  border-color: rgba(169, 101, 33, 0.3);
+  background: rgba(169, 101, 33, 0.1);
+  color: #253239;
+}
+
+:root[data-theme='light'] .chat-quick-actions {
+  border-color: rgba(54, 74, 81, 0.16);
+  background: #f4f5f2;
+}
+
+:root[data-theme='light'] .chat-quick-action {
+  border-color: rgba(54, 74, 81, 0.2);
+  color: #435158;
+}
+
+:root[data-theme='light'] .chat-quick-action:hover:not(:disabled) {
+  color: #89531f;
+}
+
+:root[data-theme='light'] .chat-panel__footnote,
+:root[data-theme='light'] .chat-meta,
+:root[data-theme='light'] .chat-composer textarea::placeholder {
+  color: #68777d;
+}
+
+@media (max-width: 760px) {
+  .theme-toggle__label {
+    display: none;
+  }
+
+  .public-header .theme-toggle {
+    width: 36px;
+    padding-inline: 0;
+  }
+
+  .console-status-note {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 460px) {
+  .backend-state {
+    flex-wrap: wrap;
+  }
+
+  .backend-state__content {
+    flex: 1 1 calc(100% - 2rem);
+  }
+
+  .backend-state__retry {
+    margin-left: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backend-state__spinner {
+    animation: none;
+  }
+
+  .theme-toggle {
+    transition: none;
+  }
+}

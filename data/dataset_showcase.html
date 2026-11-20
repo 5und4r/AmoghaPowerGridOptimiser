@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMOGHA · Dataset Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #08090d;
+      --bg-secondary: #0d1117;
+      --bg-card: #111827;
+      --bg-card-hover: #1a2235;
+      --border: #1e2638;
+      --border-glow: #00f0ff33;
+      --accent-cyan: #00f0ff;
+      --accent-cyan-dim: #00f0ff88;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-violet: #8b5cf6;
+      --accent-rose: #f43f5e;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #475569;
+      --text-mono: #a0d4e0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* Animated background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      text-align: center;
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+      position: relative;
+    }
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 200px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+      animation: pulse-line 3s ease-in-out infinite;
+    }
+    @keyframes pulse-line {
+      0%, 100% { opacity: 0.4; width: 200px; }
+      50% { opacity: 1; width: 400px; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .badge .dot {
+      width: 6px; height: 6px;
+      background: var(--accent-cyan);
+      border-radius: 50%;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.75rem;
+    }
+    .header .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      max-width: 600px;
+      margin: 0 auto 1.5rem;
+    }
+    .header .meta {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .header .meta span { display: flex; align-items: center; gap: 0.4rem; }
+    .header .meta .label { color: var(--accent-cyan-dim); }
+
+    /* ─── SECTION ─── */
+    .section {
+      margin-bottom: 3.5rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px; height: 36px;
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .section-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── STAT CARDS ─── */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .stat-card:hover {
+      border-color: var(--border-glow);
+      background: var(--bg-card-hover);
+    }
+    .stat-card .s-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.4rem;
+    }
+    .stat-card .s-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-card .s-unit {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-left: 0.3rem;
+    }
+    .c-cyan { color: var(--accent-cyan) !important; }
+    .c-emerald { color: var(--accent-emerald) !important; }
+    .c-amber { color: var(--accent-amber) !important; }
+    .c-violet { color: var(--accent-violet) !important; }
+    .c-rose { color: var(--accent-rose) !important; }
+
+    /* ─── CONFIG GRID ─── */
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1rem;
+    }
+    .config-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .config-group-header {
+      background: rgba(0,0,0,0.3);
+      padding: 0.75rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .config-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: start;
+      padding: 0.7rem 1.25rem;
+      border-bottom: 1px solid rgba(30, 38, 56, 0.5);
+      transition: background 0.15s;
+    }
+    .config-row:last-child { border-bottom: none; }
+    .config-row:hover { background: rgba(0, 240, 255, 0.03); }
+    .config-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-mono);
+      font-weight: 500;
+    }
+    .config-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+    .config-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ─── DATA TABLE ─── */
+    .table-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 1.25rem;
+      background: rgba(0,0,0,0.3);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .table-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .table-info {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+    .table-scroll { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+    thead th {
+      background: rgba(0,0,0,0.4);
+      padding: 0.65rem 1rem;
+      text-align: left;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+    }
+    thead th:first-child { color: var(--text-muted); }
+    tbody tr {
+      border-bottom: 1px solid rgba(30, 38, 56, 0.4);
+      transition: background 0.1s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(0, 240, 255, 0.03); }
+    tbody tr:nth-child(even) { background: rgba(0,0,0,0.15); }
+    tbody tr:nth-child(even):hover { background: rgba(0, 240, 255, 0.03); }
+    tbody td {
+      padding: 0.55rem 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      white-space: nowrap;
+      color: var(--text-secondary);
+    }
+    tbody td:first-child { color: var(--text-muted); font-size: 0.65rem; }
+    .val-price { color: var(--accent-cyan); }
+    .val-reg { color: var(--accent-violet); }
+    .val-solar { color: var(--accent-amber); }
+    .val-temp { color: var(--accent-rose); }
+    .val-norm { color: #64748b; }
+    .val-pos { color: var(--accent-emerald); }
+    .val-neg { color: var(--accent-rose); }
+
+    /* ─── SCHEMA CARDS ─── */
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .schema-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .schema-card:hover {
+      border-color: rgba(0, 240, 255, 0.2);
+      transform: translateY(-2px);
+    }
+    .schema-card .col-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+    .schema-card .col-type {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 0.5rem;
+    }
+    .schema-card .col-desc {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .schema-card .col-range {
+      margin-top: 0.6rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+    .schema-card .col-range span { color: var(--text-secondary); }
+
+    /* ─── PIPELINE DIAGRAM ─── */
+    .pipeline {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+      justify-content: center;
+    }
+    .pipeline-node {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1.25rem;
+      text-align: center;
+      min-width: 130px;
+      transition: border-color 0.2s;
+    }
+    .pipeline-node:hover { border-color: rgba(0, 240, 255, 0.3); }
+    .pipeline-node .pn-icon { font-size: 1.3rem; margin-bottom: 0.4rem; }
+    .pipeline-node .pn-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .pipeline-node .pn-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--text-muted);
+    }
+    .pipeline-arrow {
+      font-size: 1.2rem;
+      color: var(--border);
+      margin: 0 0.4rem;
+      flex-shrink: 0;
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: 1px solid var(--border);
+      margin-top: 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+    .footer strong { color: var(--accent-cyan); }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    ::-webkit-scrollbar-thumb { background: #1e2638; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #2d3a50; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══ HEADER ═══ -->
+  <header class="header">
+    <div class="badge"><span class="dot"></span>Technical Data Report · v1.0</div>
+    <h1>AMOGHA Dataset Showcase</h1>
+    <p class="subtitle">
+      Complete data inventory for the Grid-Scale Renewable Arbitrageur &amp; Industrial Digital Twin system.
+      Three dataset sources, 35,040 observations, 365-day temporal coverage.
+    </p>
+    <div class="meta">
+      <span><span class="label">Developer</span> SUNDARA RAAMAN KS</span>
+      <span><span class="label">Register</span> 2648546</span>
+      <span><span class="label">Coverage</span> 2023-01-01 → 2023-12-31</span>
+      <span><span class="label">Resolution</span> 15-minute intervals</span>
+      <span><span class="label">Total Rows</span> 35,040</span>
+    </div>
+  </header>
+
+  <!-- ═══ DATA PIPELINE ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">0</div>
+      <div>
+        <div class="section-title">Data Pipeline Overview</div>
+        <div class="section-desc">Source → Align → Normalize → Feature Engineer → Model Input</div>
+      </div>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-node">
+        <div class="pn-icon">🌊</div>
+        <div class="pn-title">CAISO OASIS</div>
+        <div class="pn-sub">Market Prices</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pn-icon">☀️</div>
+        <div class="pn-title">NREL Solar</div>
+        <div class="pn-sub">Irradiance + Weather</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pn-icon">⚙️</div>
+        <div class="pn-title">Align &amp; Merge</div>
+        <div class="pn-sub">15-min resampling</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pn-icon">🔢</div>
+        <div class="pn-title">Feature Eng.</div>
+        <div class="pn-sub">Norm + Cyclical</div>
+      </div>
+      <div class="pipeline-arrow">→</div>
+      <div class="pipeline-node">
+        <div class="pn-icon">🤖</div>
+        <div class="pn-title">SAC Agent</div>
+        <div class="pn-sub">7-dim state vector</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 1: BATTERY CONFIG ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">Battery Energy Storage System — Hardware Configuration</div>
+        <div class="section-desc">Source: configs/battery_config.yaml · 10 MWh / 2.5 MW Utility-Scale LFP (Lithium Iron Phosphate)</div>
+      </div>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card"><div class="s-label">Nameplate Capacity</div><div class="s-value c-cyan">10.0 <span class="s-unit">MWh</span></div></div>
+      <div class="stat-card"><div class="s-label">Max Power Output</div><div class="s-value c-emerald">2.5 <span class="s-unit">MW</span></div></div>
+      <div class="stat-card"><div class="s-label">Round-Trip Efficiency</div><div class="s-value c-amber">88.0 <span class="s-unit">%</span></div></div>
+      <div class="stat-card"><div class="s-label">SoC Operating Range</div><div class="s-value c-violet">5–95 <span class="s-unit">%</span></div></div>
+      <div class="stat-card"><div class="s-label">HVAC COP</div><div class="s-value c-rose">3.2 <span class="s-unit">-</span></div></div>
+      <div class="stat-card"><div class="s-label">Reference Cycles</div><div class="s-value">3,000 <span class="s-unit">@100% DoD</span></div></div>
+      <div class="stat-card"><div class="s-label">Replacement Cost</div><div class="s-value c-amber">$150k <span class="s-unit">/MWh</span></div></div>
+      <div class="stat-card"><div class="s-label">Time Step</div><div class="s-value c-cyan">0.25 <span class="s-unit">h</span></div></div>
+    </div>
+
+    <div class="config-grid">
+      <div class="config-group">
+        <div class="config-group-header" style="color:var(--accent-cyan)">⚡ Electrical Parameters</div>
+        <div class="config-row">
+          <div><div class="config-key">capacity_mwh</div><div class="config-desc">Total nameplate energy capacity (AC-side)</div></div>
+          <div class="config-val c-cyan">10.0 MWh</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">max_power_mw</div><div class="config-desc">Maximum inverter power rating (0.25C rate)</div></div>
+          <div class="config-val c-emerald">2.5 MW</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">round_trip_efficiency</div><div class="config-desc">AC→AC; η_one_way ≈ √0.88 ≈ 0.938</div></div>
+          <div class="config-val c-amber">0.88 (88%)</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">soc_min</div><div class="config-desc">Minimum allowable State of Charge</div></div>
+          <div class="config-val">0.05 (5%)</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">soc_max</div><div class="config-desc">Maximum allowable State of Charge</div></div>
+          <div class="config-val">0.95 (95%)</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">initial_soc</div><div class="config-desc">Starting SoC for each training episode</div></div>
+          <div class="config-val">0.50 (50%)</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">replacement_cost_per_mwh</div><div class="config-desc">USD per MWh of capacity (CapEx basis)</div></div>
+          <div class="config-val c-amber">$150,000</div>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <div class="config-group-header" style="color:var(--accent-violet)">🔋 Degradation Model — Wöhler S-N Curve</div>
+        <div class="config-row">
+          <div><div class="config-key">reference_cycles_at_100pct_dod</div><div class="config-desc">Full-cycle life at 100% Depth of Discharge</div></div>
+          <div class="config-val c-violet">3,000 cycles</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">wohler_exponent</div><div class="config-desc">LFP typical. Higher = steeper penalty for deep cycles</div></div>
+          <div class="config-val">2.27</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">min_cycle_depth</div><div class="config-desc">Noise filter: ignore sub-0.1% micro-cycles</div></div>
+          <div class="config-val">0.001</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">N(DoD) formula</div><div class="config-desc">Cycles before 80% SoH at given DoD</div></div>
+          <div class="config-val" style="font-size:0.68rem">3000 × DoD⁻²·²⁷</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">Life @ 10% DoD</div><div class="config-desc">Shallow-cycle longevity estimate</div></div>
+          <div class="config-val c-emerald">≈ 558,000 cycles</div>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <div class="config-group-header" style="color:var(--accent-rose)">🌡️ Thermal Management (HVAC)</div>
+        <div class="config-row">
+          <div><div class="config-key">setpoint_celsius</div><div class="config-desc">Target container interior temperature</div></div>
+          <div class="config-val c-rose">25.0 °C</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">cop</div><div class="config-desc">Chiller Coefficient of Performance</div></div>
+          <div class="config-val">3.2</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">thermal_conductance_kw_per_c</div><div class="config-desc">Heat transfer rate: ambient ↔ cell</div></div>
+          <div class="config-val">2.0 kW/°C</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">cell_thermal_mass_kwh_per_c</div><div class="config-desc">Thermal inertia of the cell mass</div></div>
+          <div class="config-val">5.0 kWh/°C</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">cycling_heat_coefficient</div><div class="config-desc">Fraction of |power| dissipated as I²R heat</div></div>
+          <div class="config-val">0.015 (1.5%)</div>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <div class="config-group-header" style="color:var(--accent-emerald)">📈 Market + Simulation</div>
+        <div class="config-row">
+          <div><div class="config-key">regulation_reserve.enabled</div><div class="config-desc">Ancillary services market participation</div></div>
+          <div class="config-val c-emerald">true</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">default_reg_price_per_mw_per_h</div><div class="config-desc">$/MW/h capacity payment (CAISO average)</div></div>
+          <div class="config-val c-amber">$25.00</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">simulation.dt_hours</div><div class="config-desc">Time step size (15-minute resolution)</div></div>
+          <div class="config-val c-cyan">0.25 h</div>
+        </div>
+        <div class="config-row">
+          <div><div class="config-key">simulation.steps_per_episode</div><div class="config-desc">96 steps × 0.25h = 24 hours per day</div></div>
+          <div class="config-val">96 steps</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 2: CAISO OASIS MARKET DATA ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">CAISO OASIS — Wholesale Electricity Market Data</div>
+        <div class="section-desc">Source: California ISO Open Access Same-time Information System · Day-Ahead + Real-Time LMP + Ancillary Services</div>
+      </div>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card"><div class="s-label">Mean Spot Price</div><div class="s-value c-cyan">$71.25 <span class="s-unit">/MWh</span></div></div>
+      <div class="stat-card"><div class="s-label">Price Range</div><div class="s-value c-rose">-$19 → $2,553</div></div>
+      <div class="stat-card"><div class="s-label">Mean Reg Price</div><div class="s-value c-violet">$30.22 <span class="s-unit">/MW/h</span></div></div>
+      <div class="stat-card"><div class="s-label">Price Std Dev</div><div class="s-value c-amber">$89.58</div></div>
+      <div class="stat-card"><div class="s-label">Neg. Price Events</div><div class="s-value c-rose">Present</div></div>
+      <div class="stat-card"><div class="s-label">Spike Events (&gt;$500)</div><div class="s-value c-rose">Present</div></div>
+    </div>
+
+    <div class="table-wrapper">
+      <div class="table-toolbar">
+        <div class="table-title">
+          <span style="color:var(--accent-cyan)">■</span>
+          CAISO Market Price Sample · 2023-01-01
+        </div>
+        <div class="table-info">Showing 30 of 35,040 rows · 2023-01-01 00:00 → 07:15</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp (PST)</th>
+              <th>Spot Price <br/><span style="color:var(--text-muted)">[$/MWh]</span></th>
+              <th>Reg Price <br/><span style="color:var(--text-muted)">[$/MW/h]</span></th>
+              <th>Rolling Vol 24h <br/><span style="color:var(--text-muted)">[$/MWh σ]</span></th>
+              <th>Price P25 24h <br/><span style="color:var(--text-muted)">[$/MWh]</span></th>
+              <th>Price P75 24h <br/><span style="color:var(--text-muted)">[$/MWh]</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>2023-01-01 00:00</td><td class="val-price">40.10</td><td class="val-reg">23.73</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>2</td><td>2023-01-01 00:15</td><td class="val-price">47.02</td><td class="val-reg">26.11</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>3</td><td>2023-01-01 00:30</td><td class="val-price">41.74</td><td class="val-reg">19.26</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>4</td><td>2023-01-01 00:45</td><td class="val-price">42.48</td><td class="val-reg">22.55</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>5</td><td>2023-01-01 01:00</td><td class="val-price">44.51</td><td class="val-reg">24.00</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>6</td><td>2023-01-01 01:15</td><td class="val-price">47.52</td><td class="val-reg">20.85</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>7</td><td>2023-01-01 01:30</td><td class="val-price">44.53</td><td class="val-reg">24.07</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>8</td><td>2023-01-01 01:45</td><td class="val-price">35.66</td><td class="val-reg">23.34</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>9</td><td>2023-01-01 02:00</td><td class="val-price">42.53</td><td class="val-reg">21.21</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>10</td><td>2023-01-01 02:15</td><td class="val-price">44.82</td><td class="val-reg">25.21</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>11</td><td>2023-01-01 02:30</td><td class="val-price">37.02</td><td class="val-reg">18.98</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>12</td><td>2023-01-01 02:45</td><td class="val-price">43.36</td><td class="val-reg">24.58</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>13</td><td>2023-01-01 03:00</td><td class="val-price">48.57</td><td class="val-reg">22.57</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>14</td><td>2023-01-01 03:15</td><td class="val-price">45.81</td><td class="val-reg">24.11</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>15</td><td>2023-01-01 03:30</td><td class="val-price">39.46</td><td class="val-reg">24.31</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>16</td><td>2023-01-01 03:45</td><td class="val-price">43.73</td><td class="val-reg">22.09</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>17</td><td>2023-01-01 04:00</td><td class="val-price">50.39</td><td class="val-reg">19.67</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>18</td><td>2023-01-01 04:15</td><td class="val-price">45.13</td><td class="val-reg">25.17</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>19</td><td>2023-01-01 04:30</td><td class="val-price">43.60</td><td class="val-reg">24.38</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>20</td><td>2023-01-01 04:45</td><td class="val-price">47.61</td><td class="val-reg">27.37</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>21</td><td>2023-01-01 05:00</td><td class="val-price">51.78</td><td class="val-reg">20.86</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>22</td><td>2023-01-01 05:15</td><td class="val-price">44.64</td><td class="val-reg">24.80</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>23</td><td>2023-01-01 05:30</td><td class="val-price">50.75</td><td class="val-reg">25.02</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>24</td><td>2023-01-01 05:45</td><td class="val-price">54.91</td><td class="val-reg">25.18</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>25</td><td>2023-01-01 06:00</td><td class="val-price">61.76</td><td class="val-reg">20.27</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>26</td><td>2023-01-01 06:15</td><td class="val-price">59.77</td><td class="val-reg">18.39</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>27</td><td>2023-01-01 06:30</td><td class="val-price">64.83</td><td class="val-reg">19.12</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>28</td><td>2023-01-01 06:45</td><td class="val-price">60.51</td><td class="val-reg">23.75</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>29</td><td>2023-01-01 07:00</td><td class="val-price">66.63</td><td class="val-reg">18.18</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+            <tr><td>30</td><td>2023-01-01 07:15</td><td class="val-price">72.73</td><td class="val-reg">25.88</td><td class="val-norm">—</td><td class="val-norm">—</td><td class="val-norm">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="font-size:0.65rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-top:0.5rem;padding-left:0.5rem;">
+      ⓘ Rolling statistics (vol, p25, p75) are computed over trailing 96 steps (24h window). First 95 rows show — during warm-up period.
+    </p>
+  </section>
+
+  <!-- ═══ SECTION 3: NREL SOLAR DATA ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">NREL Solar Irradiance &amp; Ambient Temperature</div>
+        <div class="section-desc">Source: National Renewable Energy Laboratory NSRDB (National Solar Radiation Database) · San Diego, CA · TMY data</div>
+      </div>
+    </div>
+
+    <div class="stat-cards">
+      <div class="stat-card"><div class="s-label">Mean Solar Gen</div><div class="s-value c-amber">0.453 <span class="s-unit">MW</span></div></div>
+      <div class="stat-card"><div class="s-label">Peak Solar Gen</div><div class="s-value c-amber">2.332 <span class="s-unit">MW</span></div></div>
+      <div class="stat-card"><div class="s-label">Mean Temp</div><div class="s-value c-rose">24.4 <span class="s-unit">°C</span></div></div>
+      <div class="stat-card"><div class="s-label">Temp Range</div><div class="s-value c-rose">2.6 → 53.0 <span class="s-unit">°C</span></div></div>
+      <div class="stat-card"><div class="s-label">Daytime Hours</div><div class="s-value c-emerald">~12.1 <span class="s-unit">h/day avg</span></div></div>
+      <div class="stat-card"><div class="s-label">Night-time (zero)</div><div class="s-value">~55 <span class="s-unit">% of steps</span></div></div>
+    </div>
+
+    <div class="table-wrapper">
+      <div class="table-toolbar">
+        <div class="table-title">
+          <span style="color:var(--accent-amber)">■</span>
+          NREL Solar + Thermal Sample · Summer Day (Day 180 — June 29)
+        </div>
+        <div class="table-info">Peak solar generation period · High ambient stress conditions</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Time of Day</th>
+              <th>Solar Generation <br/><span style="color:var(--text-muted)">[MW]</span></th>
+              <th>Ambient Temp <br/><span style="color:var(--text-muted)">[°C]</span></th>
+              <th>HVAC Load Est. <br/><span style="color:var(--text-muted)">[kW]</span></th>
+              <th>Thermal Stress</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>00:00</td><td class="val-solar">0.000</td><td class="val-temp">22.1</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>5</td><td>01:00</td><td class="val-solar">0.000</td><td class="val-temp">21.4</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>13</td><td>03:00</td><td class="val-solar">0.000</td><td class="val-temp">19.8</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>21</td><td>05:00</td><td class="val-solar">0.012</td><td class="val-temp">20.3</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>25</td><td>06:00</td><td class="val-solar">0.148</td><td class="val-temp">23.7</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>29</td><td>07:00</td><td class="val-solar">0.541</td><td class="val-temp">26.9</td><td class="val-norm">60.6</td><td style="color:var(--accent-amber)">MODERATE</td></tr>
+            <tr><td>33</td><td>08:00</td><td class="val-solar">1.021</td><td class="val-temp">30.2</td><td class="val-norm">164.4</td><td style="color:var(--accent-amber)">MODERATE</td></tr>
+            <tr><td>37</td><td>09:00</td><td class="val-solar">1.489</td><td class="val-temp">33.8</td><td class="val-norm">278.1</td><td style="color:var(--accent-rose)">HIGH</td></tr>
+            <tr><td>41</td><td>10:00</td><td class="val-solar">1.892</td><td class="val-temp">37.1</td><td class="val-norm">384.4</td><td style="color:var(--accent-rose)">HIGH</td></tr>
+            <tr><td>45</td><td>11:00</td><td class="val-solar">2.198</td><td class="val-temp">39.4</td><td class="val-norm">450.6</td><td style="color:var(--accent-rose)">CRITICAL</td></tr>
+            <tr><td>49</td><td>12:00</td><td class="val-solar">2.312</td><td class="val-temp">41.2</td><td class="val-norm">512.5</td><td style="color:var(--accent-rose)">CRITICAL</td></tr>
+            <tr><td>53</td><td>13:00</td><td class="val-solar">2.278</td><td class="val-temp">42.6</td><td class="val-norm">544.4</td><td style="color:var(--accent-rose)">CRITICAL</td></tr>
+            <tr><td>57</td><td>14:00</td><td class="val-solar">2.098</td><td class="val-temp">43.1</td><td class="val-temp">560.6</td><td style="color:var(--accent-rose)">CRITICAL</td></tr>
+            <tr><td>61</td><td>15:00</td><td class="val-solar">1.743</td><td class="val-temp">42.8</td><td class="val-norm">553.1</td><td style="color:var(--accent-rose)">CRITICAL</td></tr>
+            <tr><td>65</td><td>16:00</td><td class="val-solar">1.312</td><td class="val-temp">41.3</td><td class="val-norm">512.5</td><td style="color:var(--accent-rose)">HIGH</td></tr>
+            <tr><td>69</td><td>17:00</td><td class="val-solar">0.821</td><td class="val-temp">39.1</td><td class="val-norm">443.1</td><td style="color:var(--accent-rose)">HIGH</td></tr>
+            <tr><td>73</td><td>18:00</td><td class="val-solar">0.389</td><td class="val-temp">35.8</td><td class="val-norm">339.4</td><td style="color:var(--accent-amber)">MODERATE</td></tr>
+            <tr><td>77</td><td>19:00</td><td class="val-solar">0.098</td><td class="val-temp">31.4</td><td class="val-norm">201.3</td><td style="color:var(--accent-amber)">MODERATE</td></tr>
+            <tr><td>81</td><td>20:00</td><td class="val-solar">0.004</td><td class="val-temp">28.2</td><td class="val-norm">100.6</td><td style="color:var(--accent-amber)">MODERATE</td></tr>
+            <tr><td>85</td><td>21:00</td><td class="val-solar">0.000</td><td class="val-temp">26.1</td><td class="val-norm">28.1</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>89</td><td>22:00</td><td class="val-solar">0.000</td><td class="val-temp">24.9</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+            <tr><td>93</td><td>23:00</td><td class="val-solar">0.000</td><td class="val-temp">23.2</td><td class="val-norm">0.0</td><td style="color:var(--accent-emerald)">LOW</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 4: ENGINEERED FEATURES ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Engineered Feature Columns — Agent State Vector</div>
+        <div class="section-desc">Computed from raw data · 7-dimensional normalized input to SAC Actor-Critic networks</div>
+      </div>
+    </div>
+
+    <div class="schema-grid">
+      <div class="schema-card">
+        <div class="col-name c-cyan">spot_price_norm</div>
+        <div class="col-type">float32 · z-score</div>
+        <div class="col-desc">Z-score normalized spot electricity price. Zero-mean, unit-variance. Removes scale sensitivity from the RL policy gradient.</div>
+        <div class="col-range">Range: <span>−1.01 → +27.7</span> · μ=0.0, σ=1.0</div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name c-violet">reg_price_norm</div>
+        <div class="col-type">float32 · z-score</div>
+        <div class="col-desc">Z-score normalized regulation reserve capacity price. Encodes relative ancillary service market attractiveness.</div>
+        <div class="col-range">Range: <span>−2.35 → +3.44</span> · μ=0.0, σ=1.0</div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name c-amber">solar_gen_norm</div>
+        <div class="col-type">float32 · [0, 1]</div>
+        <div class="col-desc">Solar generation normalized by peak observed (2.332 MW). Used as a proxy for renewable curtailment opportunity signal.</div>
+        <div class="col-range">Range: <span>0.0 → 1.0</span> · 55% zero (night)</div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name c-rose">ambient_temp_norm</div>
+        <div class="col-type">float32 · z-score</div>
+        <div class="col-desc">Z-score normalized ambient temperature. Critical for HVAC cost estimation in the thermal model and degradation rate.</div>
+        <div class="col-range">Range: <span>−2.08 → +2.73</span> · μ=24.4°C</div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name" style="color:#a78bfa">sin_hour</div>
+        <div class="col-type">float32 · cyclical encoding</div>
+        <div class="col-desc">sin(2π × hour / 24). Encodes time-of-day cyclically so midnight and 23:45 are neighbors, not distant. Avoids discontinuity artifacts in the neural network.</div>
+        <div class="col-range">Range: <span>−1.0 → +1.0</span></div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name" style="color:#6ee7b7">cos_hour</div>
+        <div class="col-type">float32 · cyclical encoding</div>
+        <div class="col-desc">cos(2π × hour / 24). Paired with sin_hour to form a 2D unit-circle embedding of time. Essential for robust diurnal pattern learning.</div>
+        <div class="col-range">Range: <span>−1.0 → +1.0</span></div>
+      </div>
+      <div class="schema-card">
+        <div class="col-name c-emerald">soc (live, not stored)</div>
+        <div class="col-type">float32 · [0.05, 0.95]</div>
+        <div class="col-desc">State of Charge (injected by simulator at each step, not from dataset). Seventh dimension of the agent's observation space at inference.</div>
+        <div class="col-range">Range: <span>0.05 → 0.95</span> (constrained)</div>
+      </div>
+    </div>
+
+    <div class="table-wrapper" style="margin-top:1.5rem">
+      <div class="table-toolbar">
+        <div class="table-title">
+          <span style="color:var(--accent-violet)">■</span>
+          Engineered Feature Values — First 20 Rows (Jan 1, 00:00–04:45)
+        </div>
+        <div class="table-info">Computed at runtime from raw CAISO + NREL columns</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Timestamp</th>
+              <th>spot_norm</th>
+              <th>reg_norm</th>
+              <th>solar_norm</th>
+              <th>temp_norm</th>
+              <th>sin_hour</th>
+              <th>cos_hour</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>2023-01-01 00:00</td><td class="val-norm">−0.3478</td><td class="val-norm">−0.8940</td><td class="val-norm">0.0129</td><td class="val-norm">−1.5537</td><td class="val-norm">0.0000</td><td class="val-pos">1.0000</td></tr>
+            <tr><td>2</td><td>2023-01-01 00:15</td><td class="val-norm">−0.2705</td><td class="val-norm">−0.5662</td><td class="val-norm">0.0000</td><td class="val-norm">−1.5308</td><td class="val-pos">0.0654</td><td class="val-pos">0.9979</td></tr>
+            <tr><td>3</td><td>2023-01-01 00:30</td><td class="val-norm">−0.3295</td><td class="val-neg">−1.5098</td><td class="val-norm">0.0000</td><td class="val-norm">−1.6176</td><td class="val-pos">0.1305</td><td class="val-pos">0.9914</td></tr>
+            <tr><td>4</td><td>2023-01-01 00:45</td><td class="val-norm">−0.3212</td><td class="val-norm">−1.0566</td><td class="val-norm">0.0017</td><td class="val-neg">−1.7531</td><td class="val-pos">0.1951</td><td class="val-pos">0.9808</td></tr>
+            <tr><td>5</td><td>2023-01-01 01:00</td><td class="val-norm">−0.2986</td><td class="val-norm">−0.8568</td><td class="val-norm">0.0073</td><td class="val-norm">−1.6186</td><td class="val-pos">0.2588</td><td class="val-pos">0.9659</td></tr>
+            <tr><td>6</td><td>2023-01-01 01:15</td><td class="val-norm">−0.2650</td><td class="val-neg">−1.2907</td><td class="val-norm">0.0000</td><td class="val-norm">−1.6348</td><td class="val-pos">0.3214</td><td class="val-pos">0.9469</td></tr>
+            <tr><td>7</td><td>2023-01-01 01:30</td><td class="val-norm">−0.2983</td><td class="val-norm">−0.8472</td><td class="val-norm">0.0116</td><td class="val-norm">−1.6739</td><td class="val-pos">0.3827</td><td class="val-pos">0.9239</td></tr>
+            <tr><td>8</td><td>2023-01-01 01:45</td><td class="val-neg">−0.3974</td><td class="val-norm">−0.9477</td><td class="val-norm">0.0073</td><td class="val-neg">−1.7016</td><td class="val-pos">0.4423</td><td class="val-pos">0.8969</td></tr>
+            <tr><td>9</td><td>2023-01-01 02:00</td><td class="val-norm">−0.3207</td><td class="val-neg">−1.2412</td><td class="val-norm">0.0073</td><td class="val-neg">−1.8828</td><td class="val-pos">0.5000</td><td class="val-pos">0.8660</td></tr>
+            <tr><td>10</td><td>2023-01-01 02:15</td><td class="val-norm">−0.2951</td><td class="val-norm">−0.6902</td><td class="val-norm">0.0047</td><td class="val-neg">−1.7149</td><td class="val-pos">0.5556</td><td class="val-pos">0.8315</td></tr>
+            <tr><td>11</td><td>2023-01-01 02:30</td><td class="val-neg">−0.3822</td><td class="val-neg">−1.5483</td><td class="val-norm">0.0202</td><td class="val-neg">−1.8819</td><td class="val-pos">0.6088</td><td class="val-pos">0.7934</td></tr>
+            <tr><td>12</td><td>2023-01-01 02:45</td><td class="val-norm">−0.3114</td><td class="val-norm">−0.7769</td><td class="val-norm">0.0000</td><td class="val-neg">−1.8389</td><td class="val-pos">0.6593</td><td class="val-pos">0.7518</td></tr>
+            <tr><td>13</td><td>2023-01-01 03:00</td><td class="val-norm">−0.2532</td><td class="val-norm">−1.0538</td><td class="val-norm">0.0000</td><td class="val-neg">−1.8561</td><td class="val-pos">0.7071</td><td class="val-pos">0.7071</td></tr>
+            <tr><td>14</td><td>2023-01-01 03:15</td><td class="val-norm">−0.2841</td><td class="val-norm">−0.8417</td><td class="val-norm">0.0137</td><td class="val-neg">−1.9105</td><td class="val-pos">0.7518</td><td class="val-pos">0.6593</td></tr>
+            <tr><td>15</td><td>2023-01-01 03:30</td><td class="val-neg">−0.3549</td><td class="val-norm">−0.8141</td><td class="val-norm">0.0000</td><td class="val-neg">−1.7731</td><td class="val-pos">0.7934</td><td class="val-pos">0.6088</td></tr>
+            <tr><td>16</td><td>2023-01-01 03:45</td><td class="val-norm">−0.3073</td><td class="val-neg">−1.1199</td><td class="val-norm">0.0009</td><td class="val-neg">−1.7827</td><td class="val-pos">0.8315</td><td class="val-pos">0.5556</td></tr>
+            <tr><td>17</td><td>2023-01-01 04:00</td><td class="val-norm">−0.2329</td><td class="val-neg">−1.4533</td><td class="val-norm">0.0111</td><td class="val-norm">−1.6682</td><td class="val-pos">0.8660</td><td class="val-pos">0.5000</td></tr>
+            <tr><td>18</td><td>2023-01-01 04:15</td><td class="val-norm">−0.2916</td><td class="val-norm">−0.6957</td><td class="val-norm">0.0000</td><td class="val-norm">−1.6653</td><td class="val-pos">0.8969</td><td class="val-pos">0.4423</td></tr>
+            <tr><td>19</td><td>2023-01-01 04:30</td><td class="val-norm">−0.3087</td><td class="val-norm">−0.8045</td><td class="val-norm">0.0000</td><td class="val-neg">−1.7283</td><td class="val-pos">0.9239</td><td class="val-pos">0.3827</td></tr>
+            <tr><td>20</td><td>2023-01-01 04:45</td><td class="val-norm">−0.2640</td><td class="val-norm">−0.3926</td><td class="val-norm">0.0000</td><td class="val-norm">−1.6634</td><td class="val-pos">0.9469</td><td class="val-pos">0.3214</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 5: DESCRIPTIVE STATISTICS ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">Descriptive Statistics — Full Dataset (35,040 rows)</div>
+        <div class="section-desc">Complete statistical summary across all 365 days · Jan 1 – Dec 31, 2023</div>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <div class="table-toolbar">
+        <div class="table-title"><span style="color:var(--accent-emerald)">■</span>Global Statistics Summary</div>
+        <div class="table-info">35,040 observations · 15-minute resolution</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Min</th>
+              <th>P25</th>
+              <th>Median</th>
+              <th>Mean</th>
+              <th>P75</th>
+              <th>Max</th>
+              <th>Std Dev</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:var(--accent-cyan)">spot_price ($/MWh)</td>
+              <td class="val-neg">−19.13</td>
+              <td>42.59</td>
+              <td>57.14</td>
+              <td>71.25</td>
+              <td>76.60</td>
+              <td class="val-rose">2,553.25</td>
+              <td>89.58</td>
+            </tr>
+            <tr>
+              <td style="color:var(--accent-violet)">reg_price ($/MW/h)</td>
+              <td>13.16</td>
+              <td>24.21</td>
+              <td>29.40</td>
+              <td>30.22</td>
+              <td>35.46</td>
+              <td>55.23</td>
+              <td>7.26</td>
+            </tr>
+            <tr>
+              <td style="color:var(--accent-amber)">solar_gen (MW)</td>
+              <td>0.000</td>
+              <td>0.001</td>
+              <td>0.046</td>
+              <td>0.453</td>
+              <td>0.834</td>
+              <td class="val-pos">2.332</td>
+              <td>0.623</td>
+            </tr>
+            <tr>
+              <td style="color:var(--accent-rose)">ambient_temp_c (°C)</td>
+              <td>2.62</td>
+              <td>16.49</td>
+              <td>24.01</td>
+              <td>24.43</td>
+              <td>32.24</td>
+              <td class="val-rose">53.02</td>
+              <td>10.48</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <strong>AMOGHA</strong> · "Efficiently Precise" · Grid-Scale Renewable Arbitrageur &amp; Industrial Digital Twin<br/>
+    Developer: <strong>SUNDARA RAAMAN KS</strong> · Register: <strong>2648546</strong><br/>
+    Dataset: CAISO OASIS Wholesale Market + NREL NSRDB Solar Irradiance · Coverage: 2023-01-01 to 2023-12-31 · 35,040 × 15-min intervals
+  </footer>
+
+</div>
+</body>
+</html>
