@@ -43,6 +43,13 @@ pnpm-debug.log*
 .manus/
 .work/
 .gemini/
+scrollcraft/
+ProjectSubmission/
+
+# Heavy media, raw fonts & test artifacts
+assets/
+geist-sans/
+test.docx
 
 # Logs & runtime caches
 logs/
