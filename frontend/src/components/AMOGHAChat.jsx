@@ -110,7 +110,7 @@ function MessageBubble({ message, onNavigate }) {
           </section>
         ) : null}
 
-        {message.tier ? <p className="chat-meta">{message.tier === 'error' ? 'Backend connection issue' : message.tier.replaceAll('_', ' ')}{Number.isFinite(Number(message.latency)) ? ` · ${Math.round(Number(message.latency))} ms` : ''}</p> : null}
+        {message.tier ? <p className="chat-meta">{message.tier === 'error' ? 'Backend connection issue' : `${message.tier.replaceAll('_', ' ')}${message.model_used ? ` (${message.model_used})` : ''}`}{Number.isFinite(Number(message.latency)) ? ` · ${Math.round(Number(message.latency))} ms` : ''}</p> : null}
       </div>
     </article>
   );
@@ -185,6 +185,7 @@ export default function AMOGHAChat({ telemetry = null }) {
         role: 'assistant',
         content: data.reply || 'AMOGHA returned no text for this request.',
         tier: data.tier_used,
+        model_used: data.model_used,
         latency: data.latency_ms,
         sim_result: data.sim_result,
         navigation: data.navigation,

@@ -47,16 +47,19 @@ export default function XAIDrawer({
 
   if (!isOpen) return null;
 
-  // Safe fallback attributions
-  const attributions = explanation?.feature_attributions || {
-    spot_price_arbitrage: 0.65,
-    ancillary_reserve_value: 0.22,
-    degradation_penalty: -0.18,
-    hvac_cooling_load: -0.06,
-    solar_synergy: 0.12,
-    soc_boundary_cushion: 0.08,
-    volatility_premium: 0.05,
-  };
+  // Safe fallback attributions (supports both waterfall array and legacy object map)
+  const attributions = explanation?.feature_attributions
+    || (Array.isArray(explanation?.waterfall) && explanation.waterfall.length > 0
+      ? Object.fromEntries(explanation.waterfall.map((w) => [w.feature_key || w.name, w.attribution]))
+      : {
+          spot_price_arbitrage: 0.65,
+          ancillary_reserve_value: 0.22,
+          degradation_penalty: -0.18,
+          hvac_cooling_load: -0.06,
+          solar_synergy: 0.12,
+          soc_boundary_cushion: 0.08,
+          volatility_premium: 0.05,
+        });
 
   return (
     <div className="mission-control-root fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm transition-opacity">
@@ -106,8 +109,8 @@ export default function XAIDrawer({
               <span className="font-mono-hud text-xs text-gray-400">REASONING ENGINE:</span>
               <div className="flex rounded-lg border border-[#1e2638] bg-[#131722] p-0.5">
                 {[
-                  { id: 'groq', label: 'Groq (Llama 3.3 70B)' },
-                  { id: 'gemini', label: 'Gemini 2.5 Flash' },
+                  { id: 'groq', label: 'Groq (GPT-OSS 120B)' },
+                  { id: 'gemini', label: 'Gemini Flash' },
                   { id: 'analytical_engine', label: 'Analytical Engine' },
                 ].map((tier) => (
                   <button
@@ -127,8 +130,8 @@ export default function XAIDrawer({
 
             {explanation && (
               <div className="flex items-center gap-2 font-mono-hud text-[11px]">
-                <span className="text-gray-400">TIER:</span>
-                <span className="text-[#10b981] font-bold uppercase">{explanation.tier_used || selectedTier}</span>
+                <span className="text-gray-400">MODEL:</span>
+                <span className="text-[#10b981] font-bold uppercase">{explanation.model_used || explanation.tier_used || selectedTier}</span>
                 <span className="text-gray-500">·</span>
                 <span className="text-[#00f0ff]">{explanation.latency_ms || 118}ms</span>
               </div>
@@ -207,7 +210,7 @@ export default function XAIDrawer({
             <div className="flex items-center gap-2 text-[#c084fc]">
               <BrainCircuit className="h-4 w-4" />
               <span className="font-display text-xs font-bold uppercase tracking-wider">
-                NEURAL DISPATCH RATIONALE ({explanation?.tier_used?.toUpperCase() || 'GROQ LLAMA 3.3'})
+                NEURAL DISPATCH RATIONALE ({(explanation?.model_used || explanation?.tier_used || 'GROQ GPT-OSS 120B').toUpperCase()})
               </span>
             </div>
 
@@ -221,13 +224,15 @@ export default function XAIDrawer({
                 {/* Executive Summary */}
                 <div className="rounded-lg border border-[#1e2638] bg-[#131722] p-3">
                   <div className="font-mono-hud text-[10px] font-bold text-[#00f0ff] mb-1">DECISION SUMMARY</div>
-                  <p className="font-medium text-white">{explanation.decision_summary}</p>
+                  <p className="font-medium text-white">{explanation.decision_summary || explanation.summary}</p>
                 </div>
 
-                {/* Economic Rationale */}
+                {/* Economic Rationale / Primary Driver */}
                 <div>
-                  <div className="font-mono-hud text-[10px] font-bold text-gray-400 mb-1">ECONOMIC LOGIC & SPREAD</div>
-                  <p>{explanation.rationale}</p>
+                  <div className="font-mono-hud text-[10px] font-bold text-gray-400 mb-1">
+                    {explanation.rationale ? 'ECONOMIC LOGIC & SPREAD' : 'PRIMARY ATTRIBUTION DRIVER'}
+                  </div>
+                  <p>{explanation.rationale || explanation.primary_driver}</p>
                 </div>
 
                 {/* Key Tradeoffs */}

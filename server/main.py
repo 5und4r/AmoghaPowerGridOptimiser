@@ -615,7 +615,7 @@ def get_benchmark_triangulation(day_idx: int) -> Dict[str, Any]:
 
 @app.post("/api/explain")
 def explain_decision(req: ExplainRequest) -> Dict[str, Any]:
-    """Generate dual-tier XAI rationale (Groq Llama 3.3 70B primary, Gemini fallback)."""
+    """Generate dual-tier XAI rationale (Groq GPT-OSS 120B primary, Gemini fallback)."""
     explanation = state.xai_engine.explain(
         telemetry=req.telemetry,
         action=req.action,
@@ -737,6 +737,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     reply: str
     tier_used: str
+    model_used: str = "analytical_rule_engine"
     latency_ms: float
     sim_result: Optional[Dict[str, Any]] = None
     navigation: Optional[Dict[str, Any]] = None
@@ -878,44 +879,12 @@ async def chat_with_amogha(req: ChatRequest):
     messages.append({"role": "user", "content": req.message})
 
     reply = ""
+    model_used = "analytical_rule_engine"
 
-    # --- Tier 1: Google Gemini Flash (3.8 Flash / Flash Latest) ---
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if gemini_key and not reply:
-        try:
-            import requests as _requests
-            gem_parts = []
-            for m in messages[1:]:
-                gem_parts.append({
-                    "role": "user" if m["role"] == "user" else "model",
-                    "parts": [{"text": m["content"]}],
-                })
-            for gem_model in ["gemini-3.8-flash"]:
-                try:
-                    resp = _requests.post(
-                        f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={gemini_key}",
-                        json={
-                            "system_instruction": {"parts": [{"text": BESS_SYSTEM_PROMPT}]},
-                            "contents": gem_parts,
-                            "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.7},
-                        },
-                        timeout=6,
-                    )
-                    if resp.status_code == 200:
-                        reply = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-                        tier_used = f"gemini_{gem_model}"
-                        break
-                    else:
-                        logger.warning("Gemini %s returned status %d: %s", gem_model, resp.status_code, resp.text[:100])
-                except Exception as ge:
-                    logger.warning("Gemini %s call failed: %s", gem_model, str(ge))
-        except Exception as e:
-            logger.warning("Gemini tier error: %s", str(e))
-
-    # --- Tier 2: Groq High-Speed LLM (Qwen / GPT-OSS) ---
+    # --- Tier 1 (Primary): Groq Cloud High-Speed LLM (OpenAI GPT-OSS 120B primary) ---
     groq_key = os.environ.get("GROQ_API_KEY", "").strip()
     if groq_key and not reply:
-        candidate_models = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+        candidate_models = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]
         import requests as _requests
         for model_name in candidate_models:
             try:
@@ -928,20 +897,58 @@ async def chat_with_amogha(req: ChatRequest):
                     json={
                         "model": model_name,
                         "messages": messages,
-                        "max_tokens": 1024,
+                        "max_tokens": 1500,
                         "temperature": 0.7,
                         "stream": False,
                     },
-                    timeout=7,
+                    timeout=10,
                 )
                 if resp.status_code == 200:
-                    reply = resp.json()["choices"][0]["message"]["content"].strip()
-                    tier_used = f"groq_{model_name.split('/')[-1]}"
-                    break
+                    content_text = (resp.json()["choices"][0]["message"].get("content") or "").strip()
+                    if content_text:
+                        reply = content_text
+                        tier_used = f"groq_{model_name.split('/')[-1]}"
+                        model_used = model_name
+                        break
+                    logger.warning("Groq model %s returned empty content, trying next candidate...", model_name)
                 else:
                     logger.warning("Groq model %s returned status %d: %s", model_name, resp.status_code, resp.text[:100])
             except Exception as e:
                 logger.warning("Groq model %s failed: %s", model_name, str(e))
+
+    # --- Tier 2 (Fallback): Google Gemini Flash ---
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if gemini_key and not reply:
+        try:
+            import requests as _requests
+            gem_parts = []
+            for m in messages[1:]:
+                gem_parts.append({
+                    "role": "user" if m["role"] == "user" else "model",
+                    "parts": [{"text": m["content"]}],
+                })
+            for gem_model in ["gemini-3.8-flash", "gemini-flash-latest"]:
+                try:
+                    resp = _requests.post(
+                        f"https://generativelanguage.googleapis.com/v1beta/models/{gem_model}:generateContent?key={gemini_key}",
+                        json={
+                            "system_instruction": {"parts": [{"text": BESS_SYSTEM_PROMPT}]},
+                            "contents": gem_parts,
+                            "generationConfig": {"maxOutputTokens": 1024, "temperature": 0.7},
+                        },
+                        timeout=8,
+                    )
+                    if resp.status_code == 200:
+                        reply = resp.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                        tier_used = f"gemini_{gem_model}"
+                        model_used = gem_model
+                        break
+                    else:
+                        logger.warning("Gemini %s returned status %d: %s", gem_model, resp.status_code, resp.text[:100])
+                except Exception as ge:
+                    logger.warning("Gemini %s call failed: %s", gem_model, str(ge))
+        except Exception as e:
+            logger.warning("Gemini tier error: %s", str(e))
 
     # --- Tier 3: Analytical Engine Fallback (Guaranteed Offline Mode) ---
     if not reply:
@@ -1016,11 +1023,19 @@ async def chat_with_amogha(req: ChatRequest):
                 "• What would you like to explore today?"
             )
         tier_used = "analytical_engine"
+        model_used = "analytical_rule_engine"
 
     latency_ms = (time.time() - t0) * 1000
+    logger.info(
+        "[XAI Chat] tier=%s | model=%s | latency_ms=%.2f",
+        tier_used,
+        model_used,
+        latency_ms,
+    )
     return ChatResponse(
         reply=reply,
         tier_used=tier_used,
+        model_used=model_used,
         latency_ms=latency_ms,
         sim_result=sim_result,
         navigation=navigation,

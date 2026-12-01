@@ -62,8 +62,8 @@ export function runSimulation(dayIdx, mode = 'sac', initialSoc = 0.5, actions = 
   });
 }
 
-export function executeStep(stepIdx, action, currentSoc, currentTemp, dayIdx, chaos = null) {
-  return requestJson('/api/step', {
+export async function executeStep(stepIdx, action, currentSoc, currentTemp, dayIdx, chaos = null) {
+  const data = await requestJson('/api/step', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -80,26 +80,40 @@ export function executeStep(stepIdx, action, currentSoc, currentTemp, dayIdx, ch
       },
     }),
   });
+  if (data?.explanation) {
+    console.log(
+      `[AMOGHA XAI] Step ${stepIdx} -> tier=${data.explanation.tier_used} | model=${data.explanation.model_used || data.explanation.tier_used} | latency=${data.explanation.latency_ms}ms`,
+    );
+  }
+  return data;
 }
 
 export function fetchBenchmarks(dayIdx) {
   return requestJson(`/api/benchmark/${dayIdx}`);
 }
 
-export function requestExplanation(telemetry, action, forceTier = null) {
-  return requestJson('/api/explain', {
+export async function requestExplanation(telemetry, action, forceTier = null) {
+  const data = await requestJson('/api/explain', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ telemetry, action, force_tier: forceTier }),
   });
+  console.log(
+    `[AMOGHA XAI] Explain -> tier=${data?.tier_used} | model=${data?.model_used || data?.tier_used} | latency=${data?.latency_ms}ms`,
+  );
+  return data;
 }
 
-export function sendChatMessage(message, history, context) {
-  return requestJson('/api/chat', {
+export async function sendChatMessage(message, history, context) {
+  const data = await requestJson('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message, history, context }),
   });
+  console.log(
+    `[AMOGHA XAI] Chat -> tier=${data?.tier_used} | model=${data?.model_used || data?.tier_used} | latency=${Math.round(Number(data?.latency_ms || 0))}ms`,
+  );
+  return data;
 }
 
 export function createTelemetryWebSocket(onMessage, onOpen, onClose, onError) {

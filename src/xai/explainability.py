@@ -3,8 +3,8 @@
 Integrates:
   1. Mathematical Feature Attribution (SHAP-style decision waterfall).
   2. Dual-Tier LLM Rationale Generation:
-     - Tier 1 (Primary): Groq Cloud API (Llama 3.3 70B) for ultra-low-latency tokens.
-     - Tier 2 (Fallback): Google AI Studio (Gemini 1.5/2.0 Flash API).
+     - Tier 1 (Primary): Groq Cloud API (OpenAI GPT-OSS 120B primary, Qwen/GPT-OSS-20B fallback).
+     - Tier 2 (Fallback): Google AI Studio (Gemini Flash API).
      - Tier 3 (Analytical Rule Engine): Deterministic electrochemical & market trade-off synthesis.
   3. Decision caching for high-speed flight playback scrubbing.
 
@@ -57,6 +57,7 @@ class DecisionExplanation:
     tier_used: str  # "groq", "gemini", "analytical_engine", "cache"
     latency_ms: float
     waterfall: List[WaterfallFeature]
+    model_used: str = ""
     financial_breakdown: Dict[str, float] = field(default_factory=dict)
     electrochemical_metrics: Dict[str, float] = field(default_factory=dict)
 
@@ -66,6 +67,7 @@ class DecisionExplanation:
             "primary_driver": self.primary_driver,
             "risk_assessment": self.risk_assessment,
             "tier_used": self.tier_used,
+            "model_used": self.model_used,
             "latency_ms": round(self.latency_ms, 2),
             "waterfall": [w.to_dict() for w in self.waterfall],
             "financial_breakdown": self.financial_breakdown,
@@ -81,6 +83,8 @@ def load_local_env() -> Dict[str, str]:
     """Parse local .env file to populate environment keys if not already exported."""
     env_vars: Dict[str, str] = {}
     env_path = Path(".env")
+    if not env_path.exists():
+        env_path = Path(__file__).resolve().parents[2] / ".env"
     if env_path.exists():
         with open(env_path, "r", encoding="utf-8") as f:
             for line in f:
@@ -299,8 +303,8 @@ class LLMReasoningEngine:
         """Generate structured explanation for a decision step.
 
         Tiers:
-          1. Groq Cloud (Llama 3.3 70B) - primary ultra-fast token generator
-          2. Google AI Studio (Gemini 1.5/2.0 Flash) - fallback
+          1. Groq Cloud (openai/gpt-oss-120b primary, qwen/qwen3.8-27b / gpt-oss-20b fallback)
+          2. Google AI Studio (Gemini Flash) - fallback
           3. Deterministic Electrochemical Rule Engine - offline guarantee
         """
         start_time = time.perf_counter()
@@ -309,12 +313,21 @@ class LLMReasoningEngine:
         cache_key = self._build_cache_key(telemetry, action)
         if force_tier is None and cache_key in self._cache:
             cached = self._cache[cache_key]
+            latency_ms = (time.perf_counter() - start_time) * 1000.0
+            cached_model = cached.model_used or cached.tier_used
+            logger.info(
+                "[XAI Action] tier=cache | original_tier=%s | model=%s | latency_ms=%.2f",
+                cached.tier_used,
+                cached_model,
+                latency_ms,
+            )
             return DecisionExplanation(
                 summary=cached.summary,
                 primary_driver=cached.primary_driver,
                 risk_assessment=cached.risk_assessment,
                 tier_used="cache",
-                latency_ms=(time.perf_counter() - start_time) * 1000.0,
+                model_used=cached_model,
+                latency_ms=latency_ms,
                 waterfall=cached.waterfall,
                 financial_breakdown=cached.financial_breakdown,
                 electrochemical_metrics=cached.electrochemical_metrics,
@@ -361,6 +374,13 @@ class LLMReasoningEngine:
         explanation.financial_breakdown = financial_breakdown
         explanation.electrochemical_metrics = electrochemical_metrics
 
+        logger.info(
+            "[XAI Action] tier=%s | model=%s | latency_ms=%.2f",
+            explanation.tier_used,
+            explanation.model_used or explanation.tier_used,
+            explanation.latency_ms,
+        )
+
         # Cache result
         if len(self._cache) < self._cache_max_size:
             self._cache[cache_key] = explanation
@@ -371,6 +391,12 @@ class LLMReasoningEngine:
     # Tier 1: Groq Cloud API Client
     # ------------------------------------------------------------------
 
+    GROQ_CANDIDATE_MODELS = [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b",
+        "openai/gpt-oss-20b",
+    ]
+
     def _call_groq(
         self,
         telemetry: Dict[str, Any],
@@ -378,7 +404,7 @@ class LLMReasoningEngine:
         waterfall: List[WaterfallFeature],
         start_time: float,
     ) -> DecisionExplanation:
-        """Call Groq Llama 3.3 70B with ultra-low latency."""
+        """Call Groq Cloud API prioritizing OpenAI GPT-OSS 120B, with best-available fallbacks."""
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {self.groq_api_key}",
@@ -386,39 +412,58 @@ class LLMReasoningEngine:
         }
 
         prompt = self._build_prompt(telemetry, action, waterfall)
-        payload = {
-            "model": "qwen/qwen3.8-27b",
-            "messages": [
-                {
-                    "role": "system",
-                    "content": (
-                        "You are AMOGHA XAI, an autonomous grid-scale energy storage quantitative analyst. "
-                        "Given battery telemetry and power market conditions, provide a crisp, authoritative "
-                        "2-sentence executive rationale detailing the economic and electrochemical trade-off. "
-                        "Output pure JSON with keys: 'summary', 'primary_driver', 'risk_assessment'."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            "response_format": {"type": "json_object"},
-            "temperature": 0.2,
-            "max_tokens": 250,
-        }
+        last_err: Optional[Exception] = None
 
-        resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout)
-        resp.raise_for_status()
-        data = resp.json()
-        content = json.loads(data["choices"][0]["message"]["content"])
+        for model_name in self.GROQ_CANDIDATE_MODELS:
+            payload = {
+                "model": model_name,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": (
+                            "You are AMOGHA XAI, an autonomous grid-scale energy storage quantitative analyst. "
+                            "Given battery telemetry and power market conditions, provide a crisp, authoritative "
+                            "2-sentence executive rationale detailing the economic and electrochemical trade-off. "
+                            "Output pure JSON with keys: 'summary', 'primary_driver', 'risk_assessment'."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                "response_format": {"type": "json_object"},
+                "temperature": 0.2,
+                "max_tokens": 1024,
+            }
 
-        latency_ms = (time.perf_counter() - start_time) * 1000.0
-        return DecisionExplanation(
-            summary=content.get("summary", "Autonomous dispatch executed under current market conditions."),
-            primary_driver=content.get("primary_driver", waterfall[0].name if waterfall else "Market Spread"),
-            risk_assessment=content.get("risk_assessment", "Operating within safe thermal and degradation limits."),
-            tier_used="groq",
-            latency_ms=latency_ms,
-            waterfall=waterfall,
-        )
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=self.timeout)
+                if resp.status_code == 200:
+                    data = resp.json()
+                    raw_content = (data["choices"][0]["message"].get("content") or "").strip()
+                    if not raw_content:
+                        raise ValueError(f"Groq model {model_name} returned empty content")
+                    clean_content = raw_content.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+                    content = json.loads(clean_content)
+
+                    latency_ms = (time.perf_counter() - start_time) * 1000.0
+                    return DecisionExplanation(
+                        summary=content.get("summary", "Autonomous dispatch executed under current market conditions."),
+                        primary_driver=content.get("primary_driver", waterfall[0].name if waterfall else "Market Spread"),
+                        risk_assessment=content.get("risk_assessment", "Operating within safe thermal and degradation limits."),
+                        tier_used="groq",
+                        model_used=model_name,
+                        latency_ms=latency_ms,
+                        waterfall=waterfall,
+                    )
+                else:
+                    last_err = Exception(f"Groq {model_name} status {resp.status_code}: {resp.text[:120]}")
+                    logger.warning("Groq model %s unavailable (%d), trying next candidate...", model_name, resp.status_code)
+            except Exception as e:
+                last_err = e
+                logger.warning("Groq model %s error: %s, trying next candidate...", model_name, str(e))
+
+        if last_err:
+            raise last_err
+        raise RuntimeError("Groq failed across all candidate models")
 
     # ------------------------------------------------------------------
     # Tier 2: Google Gemini Flash API Client
@@ -431,7 +476,7 @@ class LLMReasoningEngine:
         waterfall: List[WaterfallFeature],
         start_time: float,
     ) -> DecisionExplanation:
-        """Call Google Gemini 3.8 Flash / latest as secondary provider."""
+        """Call Google Gemini Flash as secondary fallback provider."""
         headers = {"Content-Type": "application/json"}
         prompt = self._build_prompt(telemetry, action, waterfall)
         sys_instruction = (
@@ -449,7 +494,7 @@ class LLMReasoningEngine:
             ],
             "generationConfig": {
                 "temperature": 0.2,
-                "maxOutputTokens": 300,
+                "maxOutputTokens": 600,
                 "responseMimeType": "application/json",
             },
         }
@@ -471,6 +516,7 @@ class LLMReasoningEngine:
                         primary_driver=content.get("primary_driver", waterfall[0].name if waterfall else "Price Signal"),
                         risk_assessment=content.get("risk_assessment", "Nominal cell degradation and thermal balance."),
                         tier_used=f"gemini_{gem_model}",
+                        model_used=gem_model,
                         latency_ms=latency_ms,
                         waterfall=waterfall,
                     )
@@ -573,6 +619,7 @@ class LLMReasoningEngine:
             primary_driver=driver,
             risk_assessment=risk,
             tier_used="analytical_engine",
+            model_used="analytical_rule_engine",
             latency_ms=latency_ms,
             waterfall=waterfall,
         )
