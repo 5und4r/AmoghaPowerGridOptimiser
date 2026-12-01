@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ AMOGHA
+#  AMOGHA
 ### Autonomous Multi-Objective Grid-Scale Hybrid Arbitrageur
 **Cyber-Physical Digital Twin · Deep Reinforcement Learning (SAC) · ASTM E1049-85 Rainflow Physics · Dual-Market Co-Optimization**
 
@@ -12,13 +12,13 @@
 [![Market](https://img.shields.io/badge/Market-CAISO_OASIS-f59e0b.svg)](http://www.caiso.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-*Built by **Sundara Raaman KS** (Register 2648546)*
+*Built by **Sundara Raaman K S** *
 
 ---
 
 </div>
 
-## 📌 Executive Summary
+##  Executive Summary
 
 Modern electrical grids face a fundamental physics dilemma: **generation must match consumption instantaneously**, yet variable renewables (solar and wind) peak at times when societal demand is low (the infamous California **"Duck Curve"**). Without intelligent energy storage, clean renewable power is curtailed (wasted) during midday, and fossil-fueled peaker plants are fired up during evening peaks.
 
@@ -28,7 +28,7 @@ Unlike conventional commercial energy management systems (EMS) that rely on stat
 
 ---
 
-## 🏛️ System Architecture
+##  System Architecture
 
 ```mermaid
 flowchart TD
@@ -96,7 +96,7 @@ flowchart TD
 
 ---
 
-## 🔬 Core Technical Innovations
+##  Core Technical Innovations
 
 ### 1. ASTM E1049-85 Rainflow Cycle Counting & Battery Wear Physics
 Conventional battery optimizers assume a linear, fixed cost per MWh of throughput (e.g., \$20/MWh). In reality, lithium-ion battery wear is **power-law non-linear**:
@@ -153,7 +153,7 @@ To objectively verify reinforcement learning performance, AMOGHA includes an exa
 
 ---
 
-## 📊 Configured Battery System Parameters
+##  Configured Battery System Parameters
 
 | Specification Parameter | Configured Model Value | Physical Context |
 | :--- | :--- | :--- |
@@ -170,7 +170,7 @@ To objectively verify reinforcement learning performance, AMOGHA includes an exa
 
 ---
 
-## 💻 Tech Stack
+##  Tech Stack
 
 ### Backend & Machine Learning
 * **Language & Runtime:** Python 3.10+
@@ -192,7 +192,7 @@ To objectively verify reinforcement learning performance, AMOGHA includes an exa
 
 ---
 
-## 🚀 Getting Started & Local Installation
+##  Getting Started & Local Installation
 
 Follow these steps to run AMOGHA locally on Windows (PowerShell), macOS, or Linux.
 
@@ -258,11 +258,11 @@ npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
 > Open your browser at:
-> 🌐 **`http://127.0.0.1:5173`**
+>  **`http://127.0.0.1:5173`**
 
 ---
 
-## 🛣️ API Reference
+##  API Reference
 
 The backend exposes a clean RESTful interface documented interactively via OpenAPI at `http://127.0.0.1:8000/docs`.
 
@@ -279,7 +279,7 @@ The backend exposes a clean RESTful interface documented interactively via OpenA
 
 ---
 
-## 📁 Repository Directory Map
+##  Repository Directory Map
 
 ```text
 AmoghaPowerGridOptimizer/
@@ -317,7 +317,7 @@ AmoghaPowerGridOptimizer/
 
 ---
 
-## 👤 Author & Attribution
+##  Author & Attribution
 
 * **Author:** Sundara Raaman KS
 * **Registration ID:** 2648546
@@ -325,6 +325,6 @@ AmoghaPowerGridOptimizer/
 
 ---
 
-## 📜 License
+##  License
 
 This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
