@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 # Ensure root directory is on Python path
@@ -1040,6 +1041,40 @@ async def chat_with_amogha(req: ChatRequest):
         sim_result=sim_result,
         navigation=navigation,
     )
+
+
+# ---------------------------------------------------------------------------
+# Frontend Static Build & React Router SPA Fallback (Single-Port Serving)
+# ---------------------------------------------------------------------------
+
+FRONTEND_DIST = (ROOT_DIR / "frontend" / "dist").resolve()
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def serve_spa_frontend(full_path: str):
+    """Serve built Vite frontend assets and fall back to index.html for React Router routes."""
+    if full_path == "api" or full_path.startswith("api/") or full_path == "ws" or full_path.startswith("ws/"):
+        raise HTTPException(status_code=404, detail="Not found")
+
+    if not FRONTEND_DIST.exists():
+        raise HTTPException(
+            status_code=503,
+            detail="Frontend build not found. Run 'cd frontend && npm run build' first.",
+        )
+
+    if full_path:
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        try:
+            candidate.relative_to(FRONTEND_DIST)
+        except ValueError:
+            raise HTTPException(status_code=403, detail="Forbidden")
+        if candidate.is_file():
+            return FileResponse(candidate)
+
+    index_file = FRONTEND_DIST / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(status_code=503, detail="frontend/dist/index.html not found.")
+    return FileResponse(index_file)
 
 
 # ---------------------------------------------------------------------------

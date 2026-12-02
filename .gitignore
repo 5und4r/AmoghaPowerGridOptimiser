@@ -46,8 +46,13 @@ pnpm-debug.log*
 scrollcraft/
 ProjectSubmission/
 
-# Heavy media, raw fonts & test artifacts
-assets/
+# Heavy media, raw fonts & test artifacts (keep only the 5 landing media assets used by Vite)
+assets/*
+!assets/RealPowergridHero.mp4
+!assets/lightning.mp4
+!assets/BESSoverlay.mp4
+!assets/Bess1.jpg
+!assets/Bess2.jpg
 geist-sans/
 test.docx
 

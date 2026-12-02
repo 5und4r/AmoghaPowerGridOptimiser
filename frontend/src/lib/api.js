@@ -6,10 +6,10 @@
  */
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
-const WS_BASE = (
-  import.meta.env.VITE_WS_BASE_URL
-  || `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`
-).replace(/\/+$/, '');
+const DERIVED_WS_BASE = API_BASE.startsWith('http')
+  ? API_BASE.replace(/^http/i, 'ws')
+  : `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}`;
+const WS_BASE = (import.meta.env.VITE_WS_BASE_URL || DERIVED_WS_BASE).replace(/\/+$/, '');
 
 async function requestJson(path, options = {}) {
   let response;
